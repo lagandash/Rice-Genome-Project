@@ -13,7 +13,7 @@ A reproducible workflow for rice (*Oryza sativa*) variant analysis, SnpEff annot
 ## Repository structure
 
 ```text
-rice-stress-genomics/
+Rice-Genome-Project/
 ├── README.md
 ├── notebooks/
 │   └── rice_variant_analysis.ipynb
