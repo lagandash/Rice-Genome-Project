@@ -2,52 +2,52 @@
 
 ## Project overview
 
-This repository documents an NGS-based computational analysis of rice (*Oryza sativa*), focused on Pokkali rice, genomic variation, variant annotation, and candidate-gene prioritization in the context of stress adaptation.
+Computational analysis of rice (*Oryza sativa*) genomic variation, focusing on Pokkali and comparison samples, variant filtering, SnpEff annotation, and candidate-gene prioritization in the context of stress adaptation.
 
-The supplied materials include gene-level summaries and SnpEff-annotated STOP_GAINED records. The workflow is being reconstructed from available outputs; exact parameters will be added after checking the original analysis.
+## Reconstructed research setup
 
-## Research objectives
+- Reference assembly: **Oryza sativa IRGSP-1.0**, Ensembl Plants release 60.
+- Sequencing: Illumina paired-end.
+- Accessions in the notes: SRR15604639 (Pokkali), SRR15604640 (ISM), SRR15604641 (IET).
+- Alignment: BWA 0.7.19 `bwa mem`.
+- Variant calling: GATK 4.6.2.0 HaplotypeCaller in GVCF mode.
+- Annotation: SnpEff database `Oryza_sativa`.
+- R analysis: data.table, dplyr, stringr, tidyr.
 
-- Assess sequencing-read quality.
-- Align paired-end reads to a rice reference genome.
-- Process alignment files and call variants.
-- Annotate variants and summarize predicted effects.
-- Prioritize candidate genes for further biological investigation.
+Sample-to-accession labels are reconstructed from the supplied command notes and genotype-comparison code; verify them against the original sample sheet before treating them as final.
 
-## Data and samples
+## Workflow
 
-Research notes identify Pokkali rice and NCBI SRA accessions SRR15604639, SRR15604640, and SRR15604641. Confirm sample-to-accession mapping and reference assembly from original records before reproducing the analysis.
-
-## Tools
-
-FastQC, BWA-MEM2, SAMtools, Picard, GATK, SnpEff, R, data.table, Python, and Linux/Bash.
+1. FastQC raw-read quality assessment.
+2. BWA-MEM paired-end alignment to IRGSP-1.0.
+3. SAMtools sorting, indexing, and flagstat.
+4. GATK read-group processing and MarkDuplicates.
+5. GATK HaplotypeCaller GVCF generation and cohort genotyping.
+6. SNP and INDEL separation and hard-filtering using the documented thresholds.
+7. SnpEff annotation with `Oryza_sativa`.
+8. R parsing of all ANN transcript records, unique variant/gene summaries, and genotype-specific comparisons for Pokkali, ISM, and IET.
 
 ## Repository layout
 
-- `scripts/`: R analysis script and documentation.
-- `workflow/`: paired-end alignment command template.
-- `docs/`: workflow methodology and reproducibility notes.
-- `data/`: reserved for small, shareable metadata only.
-- `results/`: reserved for selected, non-sensitive derived results.
+- `scripts/`: R scripts for annotation summaries and genotype comparisons.
+- `workflow/`: alignment and GATK/SnpEff shell command templates.
+- `docs/`: methodology, parameters, and reproducibility caveats.
+- `data/` and `results/`: placeholders; do not commit large raw FASTQ/VCF files or reference-genome bundles.
 
-Do not commit large raw FASTQ files or reference-genome bundles. Use accession links or documented download instructions instead.
+## Reproduce
 
-## Current result inventory
+See [workflow README](workflow/README.md) and [scripts README](scripts/README.md). Run the shell templates only after confirming file paths and sample identity mapping.
 
-The supplied files include 23,225 rows in `Candidate_genes.csv`, 2,936 rows in `HIGH_gene_summary.csv`, 2,086 HIGH-impact STOP_GAINED annotation rows across 1,702 genes in `STOP_GAINED.csv`, and a header-only `IET_Saltol_candidate_variants.csv` with zero data rows.
+## Result inventory supplied for review
 
-These are computational summaries, not experimentally validated findings. See [workflow methodology](docs/methodology.md) for caveats.
+- `Candidate_genes.csv`: 23,225 rows.
+- `HIGH_gene_summary.csv`: 2,936 rows.
+- `STOP_GAINED.csv`: 2,086 rows; 1,702 distinct GeneIDs in the supplied summary.
+- `IET_Saltol_candidate_variants.csv`: zero data rows in the supplied file.
 
-## Reproduce annotation summaries
-
-```bash
-Rscript scripts/01_parse_snpeff_vcf.R path/to/snpeff_annotated.vcf results/
-```
-
-See [scripts/README.md](scripts/README.md) for details.
+These are computational outputs, not experimental validation. Annotation rows, unique genomic variants, and unique variant–gene pairs are different counting units.
 
 ## Author
 
-Laganjeet Dash  
-M.Sc. Bioinformatics  
+Laganjeet Dash · M.Sc. Bioinformatics  
 [GitHub profile](https://github.com/lagandash)
