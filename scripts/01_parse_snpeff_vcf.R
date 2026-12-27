@@ -40,7 +40,6 @@ gene_counts <- ann_long[, .(
   STOP_GAINED = sum(Effect == "stop_gained", na.rm = TRUE),
   MISSENSE = sum(Effect == "missense_variant", na.rm = TRUE)
 ), by = GeneID]
-gene_counts <- gene_counts[HIGH > 0 | STOP_GAINED > 0 | MISSENSE > 0]
 setorder(gene_counts, -HIGH, -STOP_GAINED, -MISSENSE, GeneID)
 fwrite(gene_counts, file.path(out_dir, "Candidate_genes.csv"))
 high_summary <- ann_long[Impact == "HIGH",
