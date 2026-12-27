@@ -19,7 +19,10 @@ ann_info <- data.table(CHROM = vcf[["#CHROM"]][has_ann],
                        REF = vcf[["REF"]][has_ann],
                        ALT = vcf[["ALT"]][has_ann],
                        INFO = vcf[["INFO"]][has_ann])
-ann_info[, ANN := vapply(strsplit(INFO, ";", fixed = TRUE), function(x) {\n  hit <- x[startsWith(x, "ANN=")]\n  if (length(hit)) sub("^ANN=", "", hit[[1]]) else NA_character_\n}, character(1))]
+ann_info[, ANN := vapply(strsplit(INFO, ";", fixed = TRUE), function(x) {
+  hit <- x[startsWith(x, "ANN=")]
+  if (length(hit)) sub("^ANN=", "", hit[[1]]) else NA_character_
+}, character(1))]
 ann_long <- ann_info[, .(ANN = unlist(strsplit(ANN, ",", fixed = TRUE))),
                      by = .(CHROM, POS, REF, ALT)]
 fields <- tstrsplit(ann_long[["ANN"]], "|", fixed = TRUE)
