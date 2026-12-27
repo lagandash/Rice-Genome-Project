@@ -1,0 +1,3 @@
+gene_id,chromosome,position,reference,alternate,predicted_effect,protein_consequence,saltol_interval
+Os01g0298301,Chr1,10932691,A,T,stop-lost,p.Ter251Lysext*?,within Chr1:10700000-12300000
+Os01g0318202,Chr1,12092292,G,A,stop-gained,p.Gln340*,within Chr1:10700000-12300000
