@@ -1,0 +1,37 @@
+# Sequencing inputs and large reference/intermediate files
+data/raw/
+data/reference/
+data/intermediate/
+data/processed/
+results/qc/
+results/alignment/
+results/variants/
+results/annotation/
+
+# Common bioinformatics outputs
+*.fastq
+*.fastq.gz
+*.fq
+*.fq.gz
+*.bam
+*.bai
+*.sam
+*.cram
+*.crai
+*.g.vcf
+*.g.vcf.gz
+*.vcf
+*.vcf.gz
+*.tbi
+*.csi
+
+# R and notebook working files
+.Rhistory
+.RData
+.Ruserdata
+.ipynb_checkpoints/
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
