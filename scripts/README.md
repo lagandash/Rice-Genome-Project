@@ -1,25 +1,16 @@
-# R analysis scripts
+# Scripts
 
-Install the R packages used in the original analysis:
+Run all commands from the repository root.
 
-```r
-install.packages(c("data.table", "dplyr", "stringr", "tidyr"))
-```
+## Shell workflow
 
-## 1. Global SnpEff summaries
+1. `bash scripts/quality_control.sh` — FastQC on the paired-end reads.
+2. `bash scripts/alignment.sh` — reference indexing, BWA-MEM alignment, BAM sorting/indexing, read groups, and duplicate marking.
+3. `bash scripts/variant_analysis.sh` — GATK GVCF calling, cohort genotyping, SNP/INDEL filtering, PASS selection, and SnpEff annotation.
 
-```bash
-Rscript scripts/01_parse_snpeff_vcf.R results results/variants/PASS_snps.ann.vcf results/variants/PASS_indels.ann.vcf
-```
+## R analysis
 
-Expands all comma-separated SnpEff ANN transcript records and creates HIGH, STOP_GAINED, MISSENSE, gene summaries, and a combined candidate-gene table. Gene counts are based on unique genomic variant–gene–effect records, avoiding repeated transcript annotations for the same gene/variant/effect.
+- `01_parse_snpeff_vcf.R` expands SnpEff ANN transcript records and creates HIGH, STOP_GAINED, MISSENSE, and candidate-gene summaries.
+- `02_pokkali_genotype_comparison.R` compares Pokkali, ISM, and IET genotype calls and summarizes Pokkali-specific annotations.
 
-## 2. Pokkali / ISM / IET genotype comparison
-
-```bash
-Rscript scripts/02_pokkali_genotype_comparison.R results/variants/PASS_snps.ann.vcf results/pokkali
-```
-
-Requires sample columns named `Pokkali`, `SRR15604640`, and `SRR15604641`. Creates Pokkali-specific, ISM-specific, IET-specific, and shared genotype subsets, then extracts Pokkali-specific HIGH, STOP_GAINED, and MISSENSE annotations.
-
-The second script reconstructs the comparison logic in the supplied notes. Confirm the sample labels and whether the original genotype comparison was intended to use SNPs only or SNPs plus INDELs.
+The sample mapping and three-sample cohort need confirmation against the original sample sheet. See [methodology](../docs/methodology.md).
