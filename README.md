@@ -24,12 +24,12 @@ rice-stress-genomics/
 │   ├── 01_parse_snpeff_vcf.R
 │   └── 02_pokkali_genotype_comparison.R
 ├── results/
-│   └── README.md
+│   ├── README.md
+│   ├── summary.md
+│   └── candidate_genes.csv
 └── docs/
     └── methodology.md
 ```
-
-The two R scripts are retained in `scripts/` because they contain the annotation parsing and genotype-comparison logic. The three shell scripts are the main execution steps.
 
 ## Research setup recorded in the original notes
 
@@ -39,8 +39,6 @@ The two R scripts are retained in `scripts/` because they contain the annotation
 - GATK 4.6.2.0.
 - SnpEff database argument: `Oryza_sativa`.
 - Sequencing accessions: SRR15604639, SRR15604640, SRR15604641.
-
-The original notes and later genotype-comparison code are not fully consistent about the three-sample cohort. The scripts currently include all three accessions, but confirm sample identities and cohort membership against the original sample sheet before running.
 
 ## Getting started
 
@@ -58,11 +56,16 @@ Rscript scripts/02_pokkali_genotype_comparison.R results/variants/PASS_snps.ann.
 
 A guided notebook is available at [notebooks/rice_variant_analysis.ipynb](notebooks/rice_variant_analysis.ipynb).
 
-## Data and results
+## Results
+
+- [Reported project results](results/summary.md) — QC, alignment, variant discovery, annotation, Pokkali-specific prioritization, and Saltol candidates transcribed from the project presentation.
+- [Saltol candidate genes](results/candidate_genes.csv) — two candidate records reported in the presentation.
+
+The reported results are not independently recalculated from raw data. The summary flags discrepancies in candidate-gene counts and variant-filter criteria that should be reconciled against the original VCFs and command logs before describing the pipeline as fully reproduced.
+
+## Data handling
 
 Raw FASTQ files, reference genomes, BAMs, and large VCFs are not included. Keep bulky input and intermediate data out of Git unless there is a specific reason to publish them. See [results/README.md](results/README.md) for output locations and [docs/methodology.md](docs/methodology.md) for recorded filters and caveats.
-
-The supplied result inventory previously reviewed included 23,225 rows in Candidate_genes.csv, 2,936 rows in HIGH_gene_summary.csv, and 2,086 rows in STOP_GAINED.csv. These are computational outputs, not experimental validation; counts depend on whether annotation rows, genomic variants, or variant-gene records are counted.
 
 ## Author
 
