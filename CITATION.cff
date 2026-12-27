@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this repository, please cite it as below."
+title: "Rice Genome Project: Variant Analysis and Salinity-Stress Candidate-Gene Prioritization"
+authors:
+  - family-names: Dash
+    given-names: Laganjeet
+type: software
+repository-code: "https://github.com/lagandash/Rice-Genome-Project"
+abstract: "A bioinformatics workflow for rice whole-genome variant analysis, functional annotation, and salinity-stress candidate-gene prioritization."
