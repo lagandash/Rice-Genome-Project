@@ -1,11 +1,17 @@
-# Workflow command templates
+# Command-line workflow
 
-## 1. Alignment
+## Original research setup
 
-See [run_alignment_template.sh](run_alignment_template.sh) for FastQC, BWA-MEM2, SAMtools sorting/indexing, flagstat, and Picard read-group processing.
+- Reference: Oryza sativa IRGSP-1.0 (Ensembl Plants release 60).
+- Aligner: BWA 0.7.19 using `bwa mem`.
+- Variant caller: GATK 4.6.2.0.
+- Annotation: SnpEff database `Oryza_sativa`.
 
-## 2. GATK4 variant calling and SnpEff annotation
+## Run order
 
-See [run_variant_calling_template.sh](run_variant_calling_template.sh). It shows per-sample HaplotypeCaller GVCF generation, cohort combination/genotyping, and SnpEff annotation.
+1. `run_alignment_template.sh`: reference preparation, FastQC, BWA-MEM alignment, SAMtools sorting/indexing/flagstat, GATK read groups and MarkDuplicates.
+2. `run_variant_calling_template.sh`: HaplotypeCaller GVCFs, cohort genotyping, SNP/INDEL hard filters, PASS selection, and SnpEff annotation.
 
-Before running, confirm the reference genome assembly, matching SnpEff database, sample-to-BAM mapping, ploidy, and exact original GATK options. These are templates, not a record of an executed run.
+Set `FASTQ_DIR`, `REF_DIR`, and `REFERENCE` to your actual file paths. The script expects paired FASTQ names `SRR15604639_1.fastq` / `SRR15604639_2.fastq` and equivalent pairs for SRR15604640 and SRR15604641.
+
+**Important sample discrepancy:** the original notes' CombineGVCFs example lists SRR15604639 and SRR15604641 only, while the later VCF/R analysis contains three genotype columns: Pokkali, SRR15604640, and SRR15604641. The reconstructed template includes all three samples. Verify the original sample sheet and GVCF inputs before executing.
