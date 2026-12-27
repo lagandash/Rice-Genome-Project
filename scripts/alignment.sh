@@ -29,7 +29,7 @@ for SAMPLE in SRR15604639 SRR15604640 SRR15604641; do
   }
 
   bwa mem -t "$THREADS" \
-    -R "@RG\\tID:${SAMPLE}\\tSM:${SAMPLE}\\tPL:ILLUMINA" \
+    -R "@RG\tID:${SAMPLE}\tSM:${SAMPLE}\tPL:ILLUMINA" \
     "$REFERENCE" "$READ1" "$READ2" |
     samtools sort -@ "$THREADS" -o "$OUT/${SAMPLE}.sorted.bam" -
   samtools index "$OUT/${SAMPLE}.sorted.bam"
