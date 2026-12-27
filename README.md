@@ -1,4 +1,4 @@
-# Rice Stress Genomics
+# Rice Genome Project
 
 A reproducible workflow for rice (*Oryza sativa*) variant analysis, SnpEff annotation, and candidate-gene prioritization, with a focus on Pokkali and comparison accessions.
 
