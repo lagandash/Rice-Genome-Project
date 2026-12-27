@@ -1,73 +1,85 @@
 # Rice Genome Project
 
-A reproducible workflow for rice (*Oryza sativa*) variant analysis, SnpEff annotation, and candidate-gene prioritization, with a focus on Pokkali and comparison accessions.
+[![R script validation](https://github.com/lagandash/Rice-Genome-Project/actions/workflows/r-validation.yml/badge.svg)](https://github.com/lagandash/Rice-Genome-Project/actions/workflows/r-validation.yml)
+[![GitHub repository](https://img.shields.io/badge/GitHub-Rice--Genome--Project-181717?logo=github)](https://github.com/lagandash/Rice-Genome-Project)
 
-## Workflow overview
+A bioinformatics workflow for **rice (*Oryza sativa*) whole-genome variant analysis and salinity-stress candidate-gene prioritization**, comparing Pokkali with ISM and IET28784.
 
-1. **Quality control** — FastQC on paired-end Illumina reads.
-2. **Alignment** — BWA-MEM alignment to the IRGSP-1.0 reference, followed by SAMtools and GATK BAM preprocessing.
-3. **Variant analysis** — GATK HaplotypeCaller, cohort genotyping, SNP/INDEL filtering, and SnpEff annotation.
-4. **Annotation summaries** — R scripts to summarize HIGH, STOP_GAINED, and MISSENSE effects.
-5. **Genotype comparison** — Pokkali-specific, ISM-specific, IET-specific, and shared variant sets.
+## Project at a glance
+
+- **Research focus:** computational discovery of candidate genetic variants associated with salinity tolerance.
+- **Samples:** Pokkali (SRR15604639), ISM (SRR15604640), and IET28784 (SRR15604641).
+- **Reference genome:** *O. sativa* IRGSP-1.0.
+- **Core tools:** FastQC, BWA-MEM, SAMtools, GATK, SnpEff, R, and data.table.
+- **Outputs:** QC/alignment summaries, annotated variant summaries, genotype-specific variant sets, and a shortlist of Saltol-region candidate genes.
+
+## Workflow
+
+1. **Read QC** — inspect paired-end Illumina reads with FastQC.
+2. **Alignment** — map reads to IRGSP-1.0 using BWA-MEM; process and mark duplicates with SAMtools/GATK.
+3. **Variant discovery** — call and genotype variants with GATK; apply SNP/INDEL filters.
+4. **Functional annotation** — annotate variants with SnpEff and summarize consequences in R.
+5. **Comparative prioritization** — compare Pokkali, ISM, and IET28784 genotypes to identify accession-specific and shared variants.
+6. **Candidate review** — inspect HIGH-impact variants in the Saltol interval.
 
 ## Repository structure
 
 ```text
 Rice-Genome-Project/
-├── README.md
-├── notebooks/
-│   └── rice_variant_analysis.ipynb
-├── scripts/
-│   ├── quality_control.sh
-│   ├── alignment.sh
-│   ├── variant_analysis.sh
-│   ├── 01_parse_snpeff_vcf.R
-│   └── 02_pokkali_genotype_comparison.R
-├── results/
-│   ├── README.md
-│   ├── summary.md
-│   └── candidate_genes.csv
-└── docs/
-    └── methodology.md
+├── .github/workflows/       # Automated R regression test
+├── docs/                    # Methods and reproducibility notes
+├── notebooks/               # Guided analysis notebook
+├── results/                 # Presentation-derived summaries and candidate table
+├── scripts/                 # QC, alignment, variant and R analysis scripts
+└── tests/                   # Synthetic VCF regression test
 ```
 
-## Research setup recorded in the original notes
+## Key project results
 
-- Reference: *Oryza sativa* IRGSP-1.0, Ensembl Plants release 60.
-- BWA 0.7.19 using `bwa mem`.
-- FastQC 0.12.1.
-- GATK 4.6.2.0.
-- SnpEff database argument: `Oryza_sativa`.
-- Sequencing accessions: SRR15604639, SRR15604640, SRR15604641.
+The project presentation reports:
+- 6.72 million variants identified before final filtering (5.66 million SNPs and 1.06 million INDELs).
+- Approximately 5.0 million high-quality variants after filtering.
+- 22,550 HIGH-impact annotated variants reported across SNPs and INDELs.
+- Two candidate genes in the reported Saltol interval shortlist.
+
+See [results/summary.md](results/summary.md) for the reported metrics and [results/candidate_genes.csv](results/candidate_genes.csv) for the two candidate records.
+
+> **Reproducibility note:** These numerical results were transcribed from the project presentation; they have not yet been independently regenerated from the original raw sequencing data. The methods document records unresolved differences in filtering criteria and candidate-gene counts. The GitHub Actions test validates the R scripts against a small synthetic VCF, not the complete biological pipeline.
 
 ## Getting started
 
-Place paired-end FASTQ files in `data/raw/` (or set `FASTQ_DIR`) using names such as `SRR15604639_1.fastq` and `SRR15604639_2.fastq`. Install FastQC, BWA, SAMtools, GATK, SnpEff, and R with the `data.table` package.
+### Requirements
 
-Run from the repository root:
+FastQC, BWA, SAMtools, GATK, SnpEff, R, and the R package data.table.
+
+Place paired-end FASTQ files under data/raw/ (or set FASTQ_DIR) using the expected naming convention, for example:
+
+- SRR15604639_1.fastq and SRR15604639_2.fastq
+- SRR15604640_1.fastq and SRR15604640_2.fastq
+- SRR15604641_1.fastq and SRR15604641_2.fastq
+
+Run commands from the repository root:
 
 ```bash
 bash scripts/quality_control.sh
 bash scripts/alignment.sh
 bash scripts/variant_analysis.sh
-Rscript scripts/01_parse_snpeff_vcf.R results/annotation results/variants/PASS_snps.ann.vcf results/variants/PASS_indels.ann.vcf
-Rscript scripts/02_pokkali_genotype_comparison.R results/variants/PASS_snps.ann.vcf results/pokkali
 ```
 
-A guided notebook is available at [notebooks/rice_variant_analysis.ipynb](notebooks/rice_variant_analysis.ipynb).
+The R analysis scripts expect annotated VCF inputs and output directories; see [docs/methodology.md](docs/methodology.md) for the recorded command-line usage and assumptions.
 
-## Results
+## Automated validation
 
-- [Reported project results](results/summary.md) — QC, alignment, variant discovery, annotation, Pokkali-specific prioritization, and Saltol candidates transcribed from the project presentation.
-- [Saltol candidate genes](results/candidate_genes.csv) — two candidate records reported in the presentation.
+A GitHub Actions workflow runs a synthetic three-sample VCF regression test when scripts, tests, or the workflow change. It checks annotation parsing and Pokkali/ISM/IET genotype comparisons.
 
-The reported results are not independently recalculated from raw data. The summary flags discrepancies in candidate-gene counts and variant-filter criteria that should be reconciled against the original VCFs and command logs before describing the pipeline as fully reproduced.
+[View workflow runs](https://github.com/lagandash/Rice-Genome-Project/actions).
 
-## Data handling
+## Data availability
 
-Raw FASTQ files, reference genomes, BAMs, and large VCFs are not included. Keep bulky input and intermediate data out of Git unless there is a specific reason to publish them. See [results/README.md](results/README.md) for output locations and [docs/methodology.md](docs/methodology.md) for recorded filters and caveats.
+Raw FASTQ files, reference genomes, BAM files, and large intermediate VCFs are not stored in this repository. This keeps the repository lightweight and avoids redistributing large external datasets.
 
 ## Author
 
-Laganjeet Dash · M.Sc. Bioinformatics  
+**Laganjeet Dash**  
+M.Sc. Bioinformatics  
 [GitHub profile](https://github.com/lagandash)
