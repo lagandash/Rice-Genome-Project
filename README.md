@@ -1,51 +1,68 @@
-# Rice Stress Genomics and Variant Analysis
+# Rice Stress Genomics
 
-## Project overview
+A reproducible workflow for rice (*Oryza sativa*) variant analysis, SnpEff annotation, and candidate-gene prioritization, with a focus on Pokkali and comparison accessions.
 
-Computational analysis of rice (*Oryza sativa*) genomic variation, focusing on Pokkali and comparison samples, variant filtering, SnpEff annotation, and candidate-gene prioritization in the context of stress adaptation.
+## Workflow overview
 
-## Reconstructed research setup
+1. **Quality control** — FastQC on paired-end Illumina reads.
+2. **Alignment** — BWA-MEM alignment to the IRGSP-1.0 reference, followed by SAMtools and GATK BAM preprocessing.
+3. **Variant analysis** — GATK HaplotypeCaller, cohort genotyping, SNP/INDEL filtering, and SnpEff annotation.
+4. **Annotation summaries** — R scripts to summarize HIGH, STOP_GAINED, and MISSENSE effects.
+5. **Genotype comparison** — Pokkali-specific, ISM-specific, IET-specific, and shared variant sets.
 
-- Reference assembly: **Oryza sativa IRGSP-1.0**, Ensembl Plants release 60.
-- Sequencing: Illumina paired-end.
-- Accessions in the notes: SRR15604639 (Pokkali), SRR15604640 (ISM), SRR15604641 (IET).
-- Alignment: BWA 0.7.19 `bwa mem`.
-- Variant calling: GATK 4.6.2.0 HaplotypeCaller in GVCF mode.
-- Annotation: SnpEff database `Oryza_sativa`.
-- R analysis: data.table, dplyr, stringr, tidyr.
+## Repository structure
 
-Sample-to-accession labels are reconstructed from the supplied command notes and genotype-comparison code; verify them against the original sample sheet before treating them as final.
+```text
+rice-stress-genomics/
+├── README.md
+├── notebooks/
+│   └── rice_variant_analysis.ipynb
+├── scripts/
+│   ├── quality_control.sh
+│   ├── alignment.sh
+│   ├── variant_analysis.sh
+│   ├── 01_parse_snpeff_vcf.R
+│   └── 02_pokkali_genotype_comparison.R
+├── results/
+│   └── README.md
+└── docs/
+    └── methodology.md
+```
 
-## Workflow
+The two R scripts are retained in `scripts/` because they contain the annotation parsing and genotype-comparison logic. The three shell scripts are the main execution steps.
 
-1. FastQC raw-read quality assessment.
-2. BWA-MEM paired-end alignment to IRGSP-1.0.
-3. SAMtools sorting, indexing, and flagstat.
-4. GATK read-group processing and MarkDuplicates.
-5. GATK HaplotypeCaller GVCF generation and cohort genotyping.
-6. SNP and INDEL separation and hard-filtering using the documented thresholds.
-7. SnpEff annotation with `Oryza_sativa`.
-8. R parsing of all ANN transcript records, unique variant/gene summaries, and genotype-specific comparisons for Pokkali, ISM, and IET.
+## Research setup recorded in the original notes
 
-## Repository layout
+- Reference: *Oryza sativa* IRGSP-1.0, Ensembl Plants release 60.
+- BWA 0.7.19 using `bwa mem`.
+- FastQC 0.12.1.
+- GATK 4.6.2.0.
+- SnpEff database argument: `Oryza_sativa`.
+- Sequencing accessions: SRR15604639, SRR15604640, SRR15604641.
 
-- `scripts/`: R scripts for annotation summaries and genotype comparisons.
-- `workflow/`: alignment and GATK/SnpEff shell command templates.
-- `docs/`: methodology, parameters, and reproducibility caveats.
-- `data/` and `results/`: placeholders; do not commit large raw FASTQ/VCF files or reference-genome bundles.
+The original notes and later genotype-comparison code are not fully consistent about the three-sample cohort. The scripts currently include all three accessions, but confirm sample identities and cohort membership against the original sample sheet before running.
 
-## Reproduce
+## Getting started
 
-See [workflow README](workflow/README.md) and [scripts README](scripts/README.md). Run the shell templates only after confirming file paths and sample identity mapping.
+Place paired-end FASTQ files in `data/raw/` (or set `FASTQ_DIR`) using names such as `SRR15604639_1.fastq` and `SRR15604639_2.fastq`. Install FastQC, BWA, SAMtools, GATK, SnpEff, and R with the `data.table` package.
 
-## Result inventory supplied for review
+Run from the repository root:
 
-- `Candidate_genes.csv`: 23,225 rows.
-- `HIGH_gene_summary.csv`: 2,936 rows.
-- `STOP_GAINED.csv`: 2,086 rows; 1,702 distinct GeneIDs in the supplied summary.
-- `IET_Saltol_candidate_variants.csv`: zero data rows in the supplied file.
+```bash
+bash scripts/quality_control.sh
+bash scripts/alignment.sh
+bash scripts/variant_analysis.sh
+Rscript scripts/01_parse_snpeff_vcf.R results/annotation results/variants/PASS_snps.ann.vcf results/variants/PASS_indels.ann.vcf
+Rscript scripts/02_pokkali_genotype_comparison.R results/variants/PASS_snps.ann.vcf results/pokkali
+```
 
-These are computational outputs, not experimental validation. Annotation rows, unique genomic variants, and unique variant–gene pairs are different counting units.
+A guided notebook is available at [notebooks/rice_variant_analysis.ipynb](notebooks/rice_variant_analysis.ipynb).
+
+## Data and results
+
+Raw FASTQ files, reference genomes, BAMs, and large VCFs are not included. Keep bulky input and intermediate data out of Git unless there is a specific reason to publish them. See [results/README.md](results/README.md) for output locations and [docs/methodology.md](docs/methodology.md) for recorded filters and caveats.
+
+The supplied result inventory previously reviewed included 23,225 rows in Candidate_genes.csv, 2,936 rows in HIGH_gene_summary.csv, and 2,086 rows in STOP_GAINED.csv. These are computational outputs, not experimental validation; counts depend on whether annotation rows, genomic variants, or variant-gene records are counted.
 
 ## Author
 
