@@ -1,36 +1,68 @@
 #!/usr/bin/env bash
-# GATK4 joint variant-calling and SnpEff annotation TEMPLATE.
-# Confirm reference build, known-sites/resources, ploidy, and database name first.
+# Reconstructed GATK 4.6.2.0 + SnpEff workflow from the original command notes.
+# Reference assembly: Oryza sativa IRGSP-1.0; SnpEff DB: Oryza_sativa.
 set -euo pipefail
-REFERENCE="${REFERENCE:-reference/rice_reference.fa}"
-SAMPLE_BAMS="${SAMPLE_BAMS:-results/alignment/Pokkali.rg.bam results/alignment/SRR15604640.rg.bam results/alignment/SRR15604641.rg.bam}"
-SNPEFF_DB="${SNPEFF_DB:-YOUR_SNPEFF_DATABASE}"
+
+REFERENCE="${REFERENCE:-reference/genome.fa}"
+BAM_DIR="${BAM_DIR:-results/alignment}"
 OUT="results/variants"
 mkdir -p "$OUT/gvcf"
 
-# Create one GVCF per sample.
-for BAM in $SAMPLE_BAMS; do
-  SAMPLE=$(basename "$BAM" .rg.bam)
+# The original notes show HaplotypeCaller for SRR15604639 and CombineGVCFs
+# entries for SRR15604639 and SRR15604641, while the later VCF/R code contains
+# three genotype columns (Pokkali, SRR15604640, SRR15604641). Generate all
+# three GVCFs here; verify that these are the correct samples for your run.
+for SAMPLE in SRR15604639 SRR15604640 SRR15604641; do
   gatk HaplotypeCaller \
     -R "$REFERENCE" \
-    -I "$BAM" \
+    -I "$BAM_DIR/${SAMPLE}.markdup.bam" \
     -O "$OUT/gvcf/${SAMPLE}.g.vcf.gz" \
     -ERC GVCF
 done
 
-# Combine per-sample GVCFs and jointly genotype.
-GVCF_ARGS=()
-for GVCF in "$OUT"/gvcf/*.g.vcf.gz; do
-  GVCF_ARGS+=(--variant "$GVCF")
-done
-gatk CombineGVCFs -R "$REFERENCE" "${GVCF_ARGS[@]}" \
-  -O "$OUT/cohort.g.vcf.gz"
-gatk GenotypeGVCFs -R "$REFERENCE" \
-  -V "$OUT/cohort.g.vcf.gz" \
-  -O "$OUT/cohort.raw.vcf.gz"
+gatk CombineGVCFs \
+  -R "$REFERENCE" \
+  -V "$OUT/gvcf/SRR15604639.g.vcf.gz" \
+  -V "$OUT/gvcf/SRR15604640.g.vcf.gz" \
+  -V "$OUT/gvcf/SRR15604641.g.vcf.gz" \
+  -O "$OUT/combined.g.vcf.gz"
 
-# Annotate with the matching SnpEff database for the chosen rice assembly.
-snpEff -v "$SNPEFF_DB" "$OUT/cohort.raw.vcf.gz" \
-  > "$OUT/cohort.snpeff.vcf"
+gatk GenotypeGVCFs \
+  -R "$REFERENCE" \
+  -V "$OUT/combined.g.vcf.gz" \
+  -O "$OUT/raw_variants.vcf.gz"
 
-echo "Variant-calling template finished. Validate outputs and parameters before interpretation."
+# Separate SNPs and INDELs, then apply the exact filters recorded in the notes.
+gatk SelectVariants -R "$REFERENCE" -V "$OUT/raw_variants.vcf.gz" \
+  --select-type SNP -O "$OUT/raw_snps.vcf.gz"
+gatk SelectVariants -R "$REFERENCE" -V "$OUT/raw_variants.vcf.gz" \
+  --select-type INDEL -O "$OUT/raw_indels.vcf.gz"
+
+gatk VariantFiltration -R "$REFERENCE" -V "$OUT/raw_snps.vcf.gz" \
+  -O "$OUT/filtered_snps.vcf.gz" \
+  --filter-name "QD2" --filter-expression "QD < 2.0" \
+  --filter-name "FS60" --filter-expression "FS > 60.0" \
+  --filter-name "MQ40" --filter-expression "MQ < 40.0" \
+  --filter-name "SOR3" --filter-expression "SOR > 3.0" \
+  --filter-name "MQRankSum-12.5" --filter-expression "MQRankSum < -12.5" \
+  --filter-name "ReadPosRankSum-8" --filter-expression "ReadPosRankSum < -8.0"
+
+gatk VariantFiltration -R "$REFERENCE" -V "$OUT/raw_indels.vcf.gz" \
+  -O "$OUT/filtered_indels.vcf.gz" \
+  --filter-name "QD2" --filter-expression "QD < 2.0" \
+  --filter-name "FS200" --filter-expression "FS > 200.0" \
+  --filter-name "SOR10" --filter-expression "SOR > 10.0"
+
+gatk SelectVariants -R "$REFERENCE" -V "$OUT/filtered_snps.vcf.gz" \
+  --exclude-filtered true -O "$OUT/PASS_snps.vcf.gz"
+gatk SelectVariants -R "$REFERENCE" -V "$OUT/filtered_indels.vcf.gz" \
+  --exclude-filtered true -O "$OUT/PASS_indels.vcf.gz"
+
+# SnpEff database name from the original command notes.
+snpEff -stats "$OUT/PASS_snps.html" Oryza_sativa "$OUT/PASS_snps.vcf.gz" \
+  > "$OUT/PASS_snps.ann.vcf" 2> "$OUT/snpEff_snps_error.log"
+snpEff -stats "$OUT/PASS_indels.html" Oryza_sativa "$OUT/PASS_indels.vcf.gz" \
+  > "$OUT/PASS_indels.ann.vcf" 2> "$OUT/snpEff_indels_error.log"
+
+echo "GATK filtering and SnpEff annotation steps completed."
+echo "Review sample identities, reference contig naming, and SnpEff database compatibility."
