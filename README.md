@@ -1,45 +1,53 @@
 # Rice Stress Genomics and Variant Analysis
 
-## Project Overview
+## Project overview
 
-This project explores computational approaches for identifying genomic variations and potential adaptive candidate regulators associated with stress responses in rice (*Oryza sativa*).
+This repository documents an NGS-based computational analysis of rice (*Oryza sativa*), focused on Pokkali rice, genomic variation, variant annotation, and candidate-gene prioritization in the context of stress adaptation.
 
-The work focuses on NGS data processing, variant identification, annotation, and candidate gene analysis.
+The supplied materials include gene-level summaries and SnpEff-annotated STOP_GAINED records. The workflow is being reconstructed from available outputs; exact parameters will be added after checking the original analysis.
 
-## Research Objectives
+## Research objectives
 
-- Process and assess NGS sequencing data.
-- Perform reference-based sequence alignment.
-- Identify genomic variants using bioinformatics tools.
-- Annotate variants and assess their potential biological impact.
-- Explore candidate genes associated with stress adaptation.
+- Assess sequencing-read quality.
+- Align paired-end reads to a rice reference genome.
+- Process alignment files and call variants.
+- Annotate variants and summarize predicted effects.
+- Prioritize candidate genes for further biological investigation.
 
-## Dataset
+## Data and samples
 
-- Organism: Rice (*Oryza sativa*)
-- Research material: Pokkali rice
-- Sequencing: Illumina paired-end
-- Data source: NCBI SRA
+Research notes identify Pokkali rice and NCBI SRA accessions SRR15604639, SRR15604640, and SRR15604641. Confirm sample-to-accession mapping and reference assembly from original records before reproducing the analysis.
 
-## Tools and Technologies
+## Tools
 
-FastQC | BWA | SAMtools | GATK | SnpEff | Python | R | Linux/Bash
+FastQC, BWA-MEM2, SAMtools, Picard, GATK, SnpEff, R, data.table, Python, and Linux/Bash.
 
-## Workflow
+## Repository layout
 
-1. Raw sequencing data quality assessment
-2. Reference-based sequence alignment
-3. SAM/BAM processing
-4. Variant calling
-5. Variant annotation
-6. Candidate gene analysis
+- `scripts/`: R analysis script and documentation.
+- `workflow/`: paired-end alignment command template.
+- `docs/`: workflow methodology and reproducibility notes.
+- `data/`: reserved for small, shareable metadata only.
+- `results/`: reserved for selected, non-sensitive derived results.
 
-## Project Status
+Do not commit large raw FASTQ files or reference-genome bundles. Use accession links or documented download instructions instead.
 
-Research workflow documentation and reproducible analysis materials are being organized.
+## Current result inventory
+
+The supplied files include 23,225 rows in `Candidate_genes.csv`, 2,936 rows in `HIGH_gene_summary.csv`, 2,086 HIGH-impact STOP_GAINED annotation rows across 1,702 genes in `STOP_GAINED.csv`, and a header-only `IET_Saltol_candidate_variants.csv` with zero data rows.
+
+These are computational summaries, not experimentally validated findings. See [workflow methodology](docs/methodology.md) for caveats.
+
+## Reproduce annotation summaries
+
+```bash
+Rscript scripts/01_parse_snpeff_vcf.R path/to/snpeff_annotated.vcf results/
+```
+
+See [scripts/README.md](scripts/README.md) for details.
 
 ## Author
 
 Laganjeet Dash  
 M.Sc. Bioinformatics  
-GitHub: https://github.com/lagandash
+[GitHub profile](https://github.com/lagandash)
